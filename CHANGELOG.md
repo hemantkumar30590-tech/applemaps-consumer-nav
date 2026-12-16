@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-16 — 0.17 settings
+
+- Added an in-app Settings sheet (options control on the map): map style (Standard/Transit/Satellite/Hybrid), appearance (System/Light/Dark), traffic, 3D buildings, voice guidance, and reset.
+- Settings persist across restarts in SharedPreferences and now drive the map layers, the app theme, and the navigation mute state.
+- GitHub Actions also uploads the debug APK as a workflow artifact.
+- Fork maintained at `hemantkumar30590-tech/applemaps-consumer-nav`; versionCode 16.
+
 - 2026-09-19 18:23 UTC — Added Apple-style Transit planning handoff: fourth mode, schedule-aware departure handoff, Vela itinerary chooser ownership, preview readiness, unsupported-stop clearing, and settled completion monitoring. Static contract checks pass; Android build and real UI remain pending.
 
 - Reframed the README around user benefits and added map, place, routing, and navigation screenshots.

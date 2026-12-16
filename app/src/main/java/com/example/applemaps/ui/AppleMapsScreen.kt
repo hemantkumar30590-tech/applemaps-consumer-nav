@@ -67,6 +67,7 @@ import com.example.applemaps.ui.components.AppleSheetController
 import com.example.applemaps.ui.components.MapTypePicker
 import com.example.applemaps.ui.components.PopoverPop
 import com.example.applemaps.ui.components.AppleCardEnter
+import com.example.applemaps.settings.AppSettings
 import com.example.applemaps.ui.theme.LocalAppleColors
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
@@ -133,13 +134,19 @@ private fun routeLabels(routes: List<com.example.applemaps.map.Route>): List<Pai
 }
 
 @Composable
-fun AppleMapsScreen(mapController: ConsumerMapController) {
+fun AppleMapsScreen(
+    mapController: ConsumerMapController,
+    settings: AppSettings = AppSettings(),
+    onUpdate: (AppSettings) -> Unit = {},
+    onReset: () -> Unit = {},
+) {
     val sheetController = remember { AppleSheetController() }
     val placeSheet = remember { AppleSheetController() }
     val menuSheet = remember { AppleSheetController() }         // menu slides up OVER the unchanged place card
     val directionsSheet = remember { AppleSheetController() }   // directions slide up OVER the place card (sheet-over-sheet)
     var showPicker by remember { mutableStateOf(false) }
-    var mapType by remember { mutableStateOf("Standard") }
+    var showSettings by remember { mutableStateOf(false) }
+    val mapType = settings.mapStyle
     var pin by remember { mutableStateOf<MapCoordinate?>(null) }
     var pinIsDropped by remember { mutableStateOf(false) } // only a deliberate long-press survives card dismissal
     var selectionGeneration by remember { mutableStateOf(0) } // rejects rich data from an older selection
@@ -182,13 +189,13 @@ fun AppleMapsScreen(mapController: ConsumerMapController) {
     var navLanes by remember { mutableStateOf<List<uniffi.ferrostar.LaneInfo>>(emptyList()) }   // lane guidance for the upcoming maneuver
     val density = androidx.compose.ui.platform.LocalDensity.current
     val deviceScreenHeightPx = with(density) { LocalConfiguration.current.screenHeightDp.dp.toPx() }
-    var buildings3D by remember { mutableStateOf(true) }        // Choose-Map toggle; forced ON in navMode
-    var trafficEnabled by rememberSaveable { mutableStateOf(false) } // Choose-Map traffic overlay; survives recreation/style changes
+    val buildings3D = settings.buildings3D                     // Settings toggle; forced ON in navMode
+    val trafficEnabled = settings.traffic                      // Settings traffic overlay; persisted
     var avoidTolls by remember { mutableStateOf(false) }        // Avoid pill → Valhalla use_tolls=0
     var avoidHighways by remember { mutableStateOf(false) }     // Avoid pill → Valhalla use_highways=0
     var departOffsetMin by remember { mutableStateOf(0) }       // Now pill → shifts the shown ETA base
     var infoRoute by remember { mutableStateOf<Int?>(null) }    // route (i) details page: which route index
-    var navMuted by remember { mutableStateOf(false) }          // nav overlay: mute spoken instructions
+    val navMuted = !settings.voiceGuidance                    // nav overlay mute = inverse of the voice setting
     var navDistToNext by remember { mutableStateOf<Double?>(null) }   // metres to next maneuver (live)
     var navDurRemaining by remember { mutableStateOf<Double?>(null) } // whole-trip seconds remaining (live)
     var navDistRemaining by remember { mutableStateOf<Double?>(null) }// whole-trip metres remaining (live)
@@ -514,6 +521,7 @@ fun AppleMapsScreen(mapController: ConsumerMapController) {
                 val location = mapController.lastKnownLocation()
                 mapController.centerOn(location ?: MapCoordinate(37.7749, -122.4194), zoom = if (location != null) 15.0 else 14.0)
             },
+            onSettings = { showSettings = true },
             onSearch = { searchActive = true },
             homeContent = homeContent,
             homeLoading = homeLoading,
@@ -959,13 +967,30 @@ fun AppleMapsScreen(mapController: ConsumerMapController) {
             modifier = Modifier.align(Alignment.BottomCenter)) {
             Box(Modifier.navigationBarsPadding()) {
                 MapTypePicker(selected = mapType, buildings3D = buildings3D, trafficEnabled = trafficEnabled,
-                    onToggle3D = { buildings3D = it }, onToggleTraffic = { trafficEnabled = it }, onClose = { closePicker() }) { type ->
-                    mapType = type
+                    onToggle3D = { onUpdate(settings.copy(buildings3D = it)) }, onToggleTraffic = { onUpdate(settings.copy(traffic = it)) }, onClose = { closePicker() }) { type ->
+                    onUpdate(settings.copy(mapStyle = type))
                     mapController.setMapType(consumerMapType(type))
                     closePicker()
                 }
             }
         }
+
+        // Settings sheet (same scrim + slide-up transition as Choose Map).
+        val closeSettings = { showSettings = false }
+        AnimatedVisibility(visible = showSettings,
+            enter = androidx.compose.animation.fadeIn(tween(280)), exit = androidx.compose.animation.fadeOut(tween(240)),
+            modifier = Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxSize().background(Color(0x22000000)).clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { closeSettings() })
+        }
+        AnimatedVisibility(visible = showSettings,
+            enter = slideInVertically(tween(420, easing = AppleEasing.ExpoOut)) { it },
+            exit = slideOutVertically(tween(300, easing = AppleEasing.ExpoOut)) { it },
+            modifier = Modifier.align(Alignment.BottomCenter)) {
+            Box(Modifier.navigationBarsPadding()) {
+                SettingsSheet(settings = settings, onUpdate = onUpdate, onReset = onReset, onClose = closeSettings)
+            }
+        }
+        BackHandler(enabled = showSettings) { closeSettings() }
 
         Box(
             Modifier
@@ -1096,7 +1121,7 @@ fun AppleMapsScreen(mapController: ConsumerMapController) {
                 distanceRemaining = navDistRemaining,
                 speedMps = navSpeed,
                 muted = navMuted,
-                onMute = { navMuted = !navMuted },
+                onMute = { onUpdate(settings.copy(voiceGuidance = !settings.voiceGuidance)) },
                 onRecenter = {
                     navFollowing = true   // resume auto-follow after the user panned away
                 },

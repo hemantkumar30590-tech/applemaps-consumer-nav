@@ -5,11 +5,15 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.example.applemaps.diag.DiagLog
 import com.example.applemaps.map.ConsumerMapController
 import com.example.applemaps.map.PlaceRepository
+import com.example.applemaps.settings.SettingsStore
+import com.example.applemaps.settings.resolve
 import com.example.applemaps.ui.AppleMapsScreen
 import com.example.applemaps.ui.theme.AppleMapsTheme
 
@@ -25,13 +29,24 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         DiagLog.init(applicationContext)
+        SettingsStore.init(applicationContext)
         PlaceRepository.initialize(applicationContext)
         mapController = ConsumerMapController(this)
         val root = FrameLayout(this)
         root.addView(
             ComposeView(this).apply {
                 setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-                setContent { AppleMapsTheme { AppleMapsScreen(mapController) } }
+                setContent {
+                    val settings by SettingsStore.settings
+                    AppleMapsTheme(darkTheme = settings.theme.resolve(isSystemInDarkTheme())) {
+                        AppleMapsScreen(
+                            mapController = mapController,
+                            settings = settings,
+                            onUpdate = { next -> SettingsStore.update { next } },
+                            onReset = { SettingsStore.reset() },
+                        )
+                    }
+                }
             },
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
         )

@@ -7,3 +7,4 @@ local.properties
 *.iml
 source-before.sha256
 source-after.sha256
+.superpowers/

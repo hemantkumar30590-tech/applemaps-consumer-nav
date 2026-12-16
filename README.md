@@ -8,6 +8,7 @@ Bring a familiar Apple Maps experience to Android—from discovering a new place
 - **Plan the trip your way** with driving, walking, and cycling routes, alternate choices, departure times, road preferences, and multiple stops.
 - **Stay on course** with turn-by-turn guidance, clear maneuver cards, voice directions, route progress, overview, and one-tap recentering.
 - **Share the places you love** directly through Android's share menu.
+- **Make it yours** with in-app Settings for map style, appearance, traffic, 3D buildings, and voice guidance.
 
 ## See it in action
 
@@ -19,6 +20,19 @@ Bring a familiar Apple Maps experience to Android—from discovering a new place
 </p>
 
 Search, explore, plan, and navigate in one polished experience designed to make every journey feel effortless.
+
+## Settings
+
+The options button on the map opens an in-app Settings sheet:
+
+- Map style: Standard, Transit, Satellite, Hybrid
+- Appearance: System, Light, Dark
+- Traffic and 3D buildings overlays
+- Voice guidance for turn-by-turn directions
+- Reset to defaults
+
+Choices persist across restarts. This fork is maintained at
+[hemantkumar30590-tech/applemaps-consumer-nav](https://github.com/hemantkumar30590-tech/applemaps-consumer-nav).
 
 ## Build
 

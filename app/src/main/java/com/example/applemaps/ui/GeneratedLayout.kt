@@ -44,6 +44,7 @@ fun GeneratedAppleLayout(
     placeBody: (@Composable ColumnScope.() -> Unit)? = null,
     onMapType: () -> Unit = {},
     onLocate: () -> Unit = {},
+    onSettings: () -> Unit = {},
     locationEnabled: Boolean = false,
     onSearch: () -> Unit = {},
     homeContent: AppleHomeContent? = null,
@@ -68,7 +69,9 @@ fun GeneratedAppleLayout(
                 AppleControlButton(R.drawable.ic_map_fill_semibold, R.string.cd_map_type,
                     size = 44.dp, shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp, bottomEnd = 0.dp, bottomStart = 0.dp), onClick = onMapType)
                 AppleControlButton(R.drawable.ic_location_semibold, R.string.cd_current_location,
-                    size = 44.dp, shape = RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomEnd = 12.dp, bottomStart = 12.dp), onClick = onLocate)
+                    size = 44.dp, shape = RoundedCornerShape(0.dp), onClick = onLocate)
+                AppleControlButton(R.drawable.ic_line_3_horizontal, R.string.cd_options,
+                    size = 44.dp, shape = RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomEnd = 12.dp, bottomStart = 12.dp), onClick = onSettings)
             }
         }
 
